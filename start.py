@@ -7,6 +7,7 @@
 #python -m PyInstaller --onefile --noconsole --icon=xuexitong.ico start.py
 import json
 import signal
+import sys
 import time
 import webbrowser
 from datetime import datetime, timedelta
@@ -113,7 +114,7 @@ class Start:
         self.open_button = ctk.CTkButton(self.open_frame, corner_radius=0, width=10, height=40, border_spacing=10,
                                          text="", font=self.font, image=self.open_image,
                                          fg_color='transparent',
-                                         hover_color=self.button_color, anchor="ns",
+                                         hover_color=self.button_color, anchor="center",
                                          command=self.reopen_frame)
         self.open_button.grid(row=0, column=0, sticky="ew")
         self.navigation_frame_label = ctk.CTkLabel(self.navigation_frame, text="  MENU   ", image=self.menu_image,
@@ -607,7 +608,7 @@ class Start:
 
     def check_info(self):
         self.account_info = self.config.load_account()
-        if self.account_info['phone_number'] == '':
+        if self.account_info.get('phone_number', '') == '':
             tk.messagebox.showerror('警告',
                                     message='请在设置页面填写相关信息再保存，如果已经保存，请在关闭主窗口后，'
                                             '再右键点击刷课程序用管理员权限运行,进入设置页面填写相关信息')
@@ -624,7 +625,10 @@ class Start:
             self.start_button.grid_forget()
             self.hint_label.grid_forget()
             self.close_button.grid(row=0, column=0, padx=5, pady=5)
-            self.file_name = self.account_info['file_name']
+            file_name = self.account_info.get('file_name', ['python', 'main.py'])
+            if isinstance(file_name, list) and file_name and file_name[0] == 'python':
+                file_name = [sys.executable] + file_name[1:]
+            self.file_name = file_name
             if self.account_info['multi_device']:
                 threading.Thread(target=self.mutual_thread).start()
             else:

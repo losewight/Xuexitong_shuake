@@ -533,6 +533,10 @@ class SettingsPanel:
         account['radio_var'] = self.radio_var.get()
         account['email_notify'] = int(self.email_check.get())
         account['review']=int(self.review_mode_check.get())
+        account.setdefault('file_name', ['python', 'main.py'])
+        account.setdefault('timer_active', 0)
+        account.setdefault('timer_start', '04:00:00')
+        account.setdefault('timer_end', '03:00:00')
 
         if self.config.save_account(account):
             self.config.save_courses(account['phone_number'], courses)
@@ -609,8 +613,8 @@ class SettingsPanel:
             getattr(self, attr).select() if account.get(key, 0) else getattr(self, attr).deselect()
         try:
             self.API_entry.insert(0, account.get('API', ''))
-            self.font_entry.set(account.get('font_type', ''))
-            self.size_entry.set(account.get('font_size', ''))
+            self.font_entry.set(account.get('font_type') or 'Helvetica')
+            self.size_entry.set(account.get('font_size') or '13')
             self.change_font()
         except:
             pass

@@ -1,0 +1,46 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# PyInstaller / packaging outputs
+build/
+dist/
+*.spec
+*.exe
+
+# Runtime logs (error.log, 输出记录.log, etc.)
+*.log
+
+# Runtime data, cookies & study records
+*.pkl
+task/record/*.txt
+
+# Personal configs & sensitive data
+task/tool/account_info.json
+task/tool/course_name.json
+task/tool/course_process.json
+task/tool/face_url.json
+.env
+.env.*
+
+# Local browser drivers (if placed in project)
+edgedriver_win64/
+chromedriver-win64/
+
+# IDE & OS metadata
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

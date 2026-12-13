@@ -5,6 +5,7 @@
 
 #打包python -m PyInstaller --onefile --collect-all selenium main.py
 import json
+import os
 import re
 import pickle
 import time
@@ -93,8 +94,11 @@ def save_course_lst(driver,class_name,course_elements,phone_number):
             print(color.red(f'获取课程列表失败'), flush=True)
         else:
             try:
-                with open(r'task/tool/course_name.json', 'r', encoding='utf-8') as f:
-                    dit = json.load(f)
+                try:
+                    with open(r'task/tool/course_name.json', 'r', encoding='utf-8') as f:
+                        dit = json.load(f)
+                except (FileNotFoundError, json.JSONDecodeError):
+                    dit = {}
                 with open(r'task/tool/course_name.json', 'w', encoding='utf-8') as f:
                     new_list = dit.get(phone_number,[]) + course_list
                     # 去重
@@ -601,18 +605,41 @@ def click_next_page(driver, pass_face):
     global error_num, course_finished
     course_finished = False
     NEXT_PAGE_XPATH = '//*[@id="prevNextFocusNext"]'
+
+    # 隐藏或移除可能遮挡“下一页”按钮的超星智能客服小助手（robot-sdk）浮窗
     try:
-        driver.find_element(By.XPATH, NEXT_PAGE_XPATH).click()
+        driver.execute_script("""
+            var elements = document.querySelectorAll('.small-figure, [src*="aihelper"], [class*="robot"], [id*="robot"]');
+            elements.forEach(function(el) {
+                var container = el.closest('div[class*="robot"]') || el.closest('div') || el;
+                if (container && container !== document.body && container !== document.documentElement) {
+                    container.style.display = 'none';
+                }
+            });
+        """)
+    except Exception:
+        pass
+
+    try:
+        next_btn = driver.find_element(By.XPATH, NEXT_PAGE_XPATH)
+        try:
+            next_btn.click()
+        except ElementClickInterceptedException:
+            time.sleep(0.5)
+            driver.execute_script("arguments[0].click();", next_btn)
         return True
     except ElementNotInteractableException:
         course_finished = True
         print(color.red('🎉 🎉 该课程全部已完结，撒花！！！'), flush=True)
         return False
     except ElementClickInterceptedException:
-    #     print(color.red('点击被拦截，尝试将浏览器最大化,如果还是报错，请在下次打开浏览器后手动把浏览器最大化'), flush=True)
-    #     driver.maximize_window()
-        time.sleep(1)
-        driver.execute_script("arguments[0].click();", driver.find_element(By.XPATH, NEXT_PAGE_XPATH))
+        try:
+            time.sleep(0.5)
+            next_btn = driver.find_element(By.XPATH, NEXT_PAGE_XPATH)
+            driver.execute_script("arguments[0].click();", next_btn)
+            return True
+        except Exception:
+            pass
     except NoSuchElementException:
         print(color.red('加载中...'), flush=True)
         driver.implicitly_wait(5)
@@ -623,7 +650,12 @@ def click_next_page(driver, pass_face):
                          '点击「下一节」连续失败 6 次，已停止本门课程')
             return False
         try:
-            driver.find_element(By.XPATH, NEXT_PAGE_XPATH).click()
+            next_btn = driver.find_element(By.XPATH, NEXT_PAGE_XPATH)
+            try:
+                next_btn.click()
+            except ElementClickInterceptedException:
+                time.sleep(0.5)
+                driver.execute_script("arguments[0].click();", next_btn)
         except Exception as e:
             driver.refresh()
             print(color.red(f'出错了，刷新一下'), flush=True)
@@ -756,7 +788,8 @@ def start_browser(browser,driver_path,speed):
         from selenium.webdriver.edge.service import Service
         from selenium.webdriver.edge.options import Options
     # 创建Driver服务
-    service = Service(driver_path)
+    valid_driver = driver_path if (driver_path and os.path.exists(driver_path)) else None
+    service = Service(valid_driver)
     options = Options()
     options.add_argument("--disable-blink-features=AutomationControlled")  # 禁用自动化控制提示
     if speed!='1':

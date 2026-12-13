@@ -42,11 +42,14 @@ def get_cookie(driver,file_name='cookies',course_name=''):
     try:
         pickle.dump(driver.get_cookies(), open(rf'task/tool/{file_name}.pkl', 'wb'))
         if file_name=='face_cookies':
-            with open(rf'task/tool/face_url.json', 'r', encoding='utf-8') as f:
-                data = json.load(f)
-                data[course_name] = driver.current_url
-                # print(data['face_url'], flush=True)
-                json.dump(data, open(rf'task/tool/face_url.json', 'w', encoding='utf-8'))
+            try:
+                with open(rf'task/tool/face_url.json', 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+            except (FileNotFoundError, json.JSONDecodeError):
+                data = {}
+            data[course_name] = driver.current_url
+            with open(rf'task/tool/face_url.json', 'w', encoding='utf-8') as f:
+                json.dump(data, f)
         return True
     except PermissionError:
         print(color.red('请在关闭该窗口后，再右键点击刷课程序用管理员权限打开'))
@@ -582,9 +585,12 @@ def delete_face_popup(driver,pass_face,class_name='maskDiv1 chapterVideoFaceQrMa
             return
         else:
             if 'maskDiv1' not in class_name:
-                with open(rf'task/tool/face_url.json', 'r', encoding='utf-8') as f:
-                    data = json.load(f)
-                    face_url = data.get(class_name, '')
+                try:
+                    with open(rf'task/tool/face_url.json', 'r', encoding='utf-8') as f:
+                        data = json.load(f)
+                except (FileNotFoundError, json.JSONDecodeError):
+                    data = {}
+                face_url = data.get(class_name, '')
                 check_face(driver, face_url, course_name=class_name)
                 check_face(driver, face_url, face_class='maskDiv', course_name=class_name)
             else:

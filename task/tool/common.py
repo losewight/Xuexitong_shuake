@@ -100,13 +100,16 @@ def save_record(driver, course_name, time, iframe, typ):
         except:
             print(color.red('保存进度失败'), flush=True)
 def save_process(course_name,done=0,total=0):
-    with open('task/tool/course_process.json', 'r', encoding='utf-8') as f:
-        data = json.load(f)
-        num_list=data.get(course_name,'')
-        if num_list!='' and done==0:
-            data[course_name]=[num_list[0]+1,num_list[1]]
-        elif total!=0:
-            data[course_name]=[done,total]
-            print(color.green(f'已保存进度：{done}/{total}'), flush=True)
-        with open('task/tool/course_process.json', 'w', encoding='utf-8') as f:
-            json.dump(data, f, ensure_ascii=False, indent=4)
+    try:
+        with open('task/tool/course_process.json', 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        data = {}
+    num_list=data.get(course_name,'')
+    if num_list!='' and done==0:
+        data[course_name]=[num_list[0]+1,num_list[1]]
+    elif total!=0:
+        data[course_name]=[done,total]
+        print(color.green(f'已保存进度：{done}/{total}'), flush=True)
+    with open('task/tool/course_process.json', 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=4)
