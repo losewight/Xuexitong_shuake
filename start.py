@@ -325,8 +325,6 @@ class Start:
         self.settings_panel.function_choice()
         if self.user_notice == 'True':
             self.show_user_notice()
-        else:
-            self.check_update()
         self.change_text_box(self.all_cour,self.multi_device)
         self.update_time()
         if self.timer_active:
@@ -426,7 +424,7 @@ class Start:
     # ========== 用户须知（委托） ==========
 
     def show_user_notice(self):
-        UserNotice(self.root, on_confirm=lambda: self.check_update(),
+        UserNotice(self.root, on_confirm=lambda: None,
                    on_cancel=self.root.destroy).show()
 
     # ========== 更新检查（委托） ==========
